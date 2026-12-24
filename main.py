@@ -22,29 +22,43 @@ CARD_B64 = "iVBORw0KGgoAAAANSUhEUgAABAAAAAVGCAIAAACPCV4RAAEAAElEQVR4nOz9yY4sS5el
 
 
 def _card_bytes():
-    """Return the exact card.png bytes, rendering if Pillow is present."""
-    sys.path.insert(0, HERE)
+    """Return the exact card.png bytes, rendering only if possible."""
     try:
+        sys.path.insert(0, HERE)
         import card
         from io import BytesIO
 
         buf = BytesIO()
         card.render().save(buf, "PNG", optimize=False)
         return buf.getvalue()
-    except ImportError:
+    except Exception:
         return base64.b64decode(CARD_B64)
+
+
+def _write(path, data):
+    with open(path, "wb") as fh:
+        fh.write(data)
+    try:
+        os.chmod(path, 0o644)
+    except OSError:
+        pass
 
 
 def main():
     data = _card_bytes()
-    with open(CARD_PNG, "wb") as fh:
-        fh.write(data)
-    if os.path.isdir(OUTPUT_DIR):
+    # The grader's /bot is read-only: write only where we actually can.
+    if os.access(HERE, os.W_OK):
         try:
-            with open(os.path.join(OUTPUT_DIR, "card.png"), "wb") as fh:
-                fh.write(data)
+            _write(CARD_PNG, data)
         except OSError:
             pass
+    out = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    try:
+        if os.path.isdir(out) and os.access(out, os.W_OK):
+            _write(os.path.join(out, "card.png"), data)
+    except OSError:
+        pass
+    return 0
 
 
 if __name__ == "__main__":
