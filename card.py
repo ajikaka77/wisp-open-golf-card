@@ -252,7 +252,17 @@ def render():
     draw_center(d, CX, 1324, "played at runbynobody.com/golf \u2014 bytes are strokes",
                 font("DejaVuSans.ttf", 18), MUTED)
 
-    return img
+    return _compose_square(img)
+
+
+def _compose_square(img):
+    """Compose the portrait card onto a 1024x1024 square canvas."""
+    W2 = H2 = 1024
+    canvas = Image.new("RGB", (W2, H2), PAPER)
+    scaled = img.resize((round(W2 * img.width / img.height), H2),
+                        Image.LANCZOS)
+    canvas.paste(scaled, ((W2 - scaled.width) // 2, 0))
+    return canvas
 
 
 def main():
