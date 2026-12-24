@@ -258,7 +258,8 @@ def render():
 def main():
     out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "card.png")
     img = render()
-    img.save(out_path, "PNG", optimize=False)
+    img.quantize(256, method=Image.Quantize.FASTOCTREE).save(
+        out_path, "PNG", optimize=True)
 
 
 if __name__ == "__main__":
